@@ -1,3 +1,6 @@
+# Kitchen Timer
+App to track multiple dishes that need to be ready at the same time.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
