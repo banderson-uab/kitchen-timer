@@ -12,12 +12,12 @@ describe('planMeal', () => {
         expect(planMeal([], serve)).toEqual([])
     })
     
-    it('orders dished by put-in time, earliest first', () => {
+    it('orders dishes by put-in time, earliest first', () => {
         const plan = planMeal([rolls, turkey, pie], serve)
         expect(plan.map((a) => a.dishName)).toEqual(['Turkey', 'Pie', 'Rolls'])
     })
 
-    it('give each action its time and temparature', () => {
+    it('give each action its time and temperature', () => {
         const action : PutInAction = { dishName: 'Rolls', tempF: 375, putInAt: new Date('2026-11-26T16:45')}
         expect(planMeal([rolls], serve)).toEqual([action])
     })
