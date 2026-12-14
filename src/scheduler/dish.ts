@@ -6,6 +6,6 @@ export interface Dish {
 }
 
 export function putInTime(dish: Dish, serveTime: Date): Date {
-    let putInSecs = serveTime.getTime() - ((dish.cookMinutes + dish.restMinutes) * 60_000)
-    return new Date(putInSecs)
+    const putInMS = serveTime.getTime() - ((dish.cookMinutes + dish.restMinutes) * 60_000)
+    return new Date(putInMS)
 }
