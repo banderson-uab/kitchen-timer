@@ -53,8 +53,8 @@ function App() {
             {conflicts.map((c) => (
               <li key={c.at.getTime()}>
                 Conflict at {formatTime(c.at)}, the dishes need{' '}
-                {c.tempsF.map((t) => `${t}°F `).join(' and ')}
-                but you have {ovens.length} oven
+                {c.tempsF.map((t) => `${t}°F`).join(' and ')} but you have{' '}
+                {ovens.length} {ovens.length === 1 ? 'oven.' : 'ovens.'}
               </li>
             ))}
           </ul>
