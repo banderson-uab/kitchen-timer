@@ -50,16 +50,15 @@ function App() {
           <p>No conflicts!</p>
         ) : (
           <ul>
-            {conflicts.map((c) =>
+            {conflicts.map((c) => (
               <li key={c.at.getTime()}>
-                Conflict at {formatTime(c.at)}, the dishes need {c.tempsF.map((t) => `${t}°F `).join(' and ')}
+                Conflict at {formatTime(c.at)}, the dishes need{' '}
+                {c.tempsF.map((t) => `${t}°F `).join(' and ')}
                 but you have {ovens.length} oven
               </li>
-            )}
+            ))}
           </ul>
-        )
-        }
-
+        )}
       </div>
     </main>
   )
