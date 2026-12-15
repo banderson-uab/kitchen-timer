@@ -3,12 +3,11 @@ import type { Oven } from "./oven.ts";
 
 export interface OvenConflict {
     at: Date
-    tempsF: number []
+    tempsF: number[]
 }
 
-export function findOvenConflicts(dishes: Dish[], ovens: Oven[], serveTime: Date): OvenConflict [] {
-    // check put in time
-    const conflicts :  OvenConflict[] = []
+export function findOvenConflicts(dishes: Dish[], ovens: Oven[], serveTime: Date): OvenConflict[] {
+    const conflicts:  OvenConflict[] = []
 
     const momentsMs = [...new Set(dishes.map((d) => putInTime(d, serveTime).getTime()).toSorted((a, b) => a - b))]
 
