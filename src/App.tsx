@@ -1,122 +1,67 @@
+import type { Dish } from './scheduler/dish.ts'
+import type { Oven } from './scheduler/oven.ts'
+import { planMeal } from './scheduler/meal.ts'
+import { findOvenConflicts } from './scheduler/conflicts.ts'
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Kitchen Timer</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const serveTime = new Date('2026-11-26T17:00')
+const dishes: Dish[] = [
+  { name: 'Turkey', tempF: 325, cookMinutes: 180, restMinutes: 30 },
+  { name: 'Pie', tempF: 350, cookMinutes: 50, restMinutes: 60 },
+  { name: 'Casserole', tempF: 400, cookMinutes: 45, restMinutes: 15 },
+  { name: 'Rolls', tempF: 375, cookMinutes: 15, restMinutes: 0 },
+]
+const mainOven: Oven = { name: 'Main oven', racks: 2, maxTempF: 500 }
+const toasterOven: Oven = { name: 'Toaster oven', racks: 1, maxTempF: 450 }
+function formatTime(time: Date): string {
+  return time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
+function App() {
+  const plan = planMeal(dishes, serveTime)
+  const [hasToaster, setHasToaster] = useState(false)
+  const ovens = hasToaster ? [mainOven, toasterOven] : [mainOven]
+  const conflicts = findOvenConflicts(dishes, ovens, serveTime)
+
+  return (
+    <main>
+      <h1>Kitchen Timer</h1>
+      <p>Serving at {formatTime(serveTime)}</p>
+      <h2>Put-in plan</h2>
+      <ol>
+        {plan.map((action) => (
+          <li key={action.dishName}>
+            {formatTime(action.putInAt)}: {action.dishName} at {action.tempF}°F
+          </li>
+        ))}
+      </ol>
+      <label>
+        <input
+          type="checkbox"
+          checked={hasToaster}
+          onChange={(e) => setHasToaster(e.target.checked)}
+        />
+        I have a toaster oven too
+      </label>
+      <h2>Oven Clashes</h2>
+      <div>
+        {conflicts.length === 0 ? (
+          <p>No conflicts!</p>
+        ) : (
+          <ul>
+            {conflicts.map((c) =>
+              <li key={c.at.getTime()}>
+                Conflict at {formatTime(c.at)}, the dishes need {c.tempsF.map((t) => `${t}°F `).join(' and ')}
+                but you have {ovens.length} oven
+              </li>
+            )}
+          </ul>
+        )
+        }
+
+      </div>
+    </main>
+  )
+}
 export default App
