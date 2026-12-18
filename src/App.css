@@ -6,7 +6,19 @@ ol,
 ul {
   line-height: 1.8;
 }
-label {
+.toggle {
   display: block;
   margin: 16px 0 32px;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 320px;
+  margin-bottom: 32px;
+}
+
+form label {
+  display: grid;
+  gap: 4px;
 }
